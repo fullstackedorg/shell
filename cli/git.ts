@@ -3,6 +3,7 @@ import { parseArgs, getDirectory, runDuplex } from "./utils";
 import { Command } from "./types";
 import type { Shell } from "../shell";
 import { green, red, yellow } from "../utils/colors";
+import { gitLfs } from "./gitLfs";
 import fs from "fs";
 import path from "path";
 
@@ -131,6 +132,7 @@ function printGitHelp(shell: Shell) {
     );
     shell.writeln("   push       Update remote refs");
     shell.writeln("   config     Set repository configuration options");
+    shell.writeln("   lfs        Track files with Git LFS (git lfs help)");
 }
 
 export const git: Command = {
@@ -374,6 +376,9 @@ export const git: Command = {
                             2
                         )
                     );
+                    break;
+                case "lfs":
+                    await gitLfs(positionals, directory, shell);
                     break;
                 case "restore":
                     if (positionals?.length < 1)

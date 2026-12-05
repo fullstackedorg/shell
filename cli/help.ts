@@ -39,7 +39,7 @@ export const help: Command = {
         shell.writeln("  ps            List the running projects");
         shell.writeln("  kill          Close a running project");
         shell.writeln("  focus         Bring a running project to the front");
-        shell.writeln("  reload        Rebuild and reload a running project");
+        shell.writeln("  reload        Reload a running project's page");
         shell.writeln("  env           List environment variables");
         shell.writeln("  unset         Unset environment variables");
         shell.write("\n");

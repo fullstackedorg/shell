@@ -1,7 +1,6 @@
 import contexts from "fullstacked/contexts";
 import { Command } from "./types";
 import { formatContexts, parseContextId, parseKillArgs } from "../utils/contexts";
-import { formatMessage } from "./utils";
 
 const DOCS = "Learn more: https://docs.fullstacked.org/running-projects";
 
@@ -101,25 +100,20 @@ export const focus: Command = {
 
 export const reload: Command = {
     name: "reload",
-    description: "Rebuild a running project and reload it in place",
+    description: "Reload a running project's page in place",
     execute: async (args, shell) => {
         if (isHelp(args)) {
             shell.writeln("Usage: reload <id>");
             shell.writeln("");
-            shell.writeln("Builds the project of a context again and reloads its page in");
-            shell.writeln("its window. The projects it ran keep running.");
+            shell.writeln("Reloads the page of a context in its window, like a browser");
+            shell.writeln("reload. Nothing is built. The projects it ran keep running.");
             shell.writeln(DOCS);
             return 0;
         }
         const id = oneId("reload", args, shell);
         if (id === null) return 1;
         try {
-            const result = await contexts.reload(id);
-            result.Warnings.forEach((w) => shell.writeln(formatMessage(w)));
-            if (result.Errors.length) {
-                result.Errors.forEach((e) => shell.writeln(formatMessage(e)));
-                return 1;
-            }
+            await contexts.reload(id);
             return 0;
         } catch (e) {
             shell.writeln(`reload: ${message(e)}`);

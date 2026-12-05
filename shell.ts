@@ -1,3 +1,4 @@
+import contexts from "fullstacked/contexts";
 import { Terminal } from "@xterm/xterm";
 import { EventEmitter } from "events";
 import { Buffer } from "buffer";
@@ -901,7 +902,9 @@ export class Shell extends EventEmitter {
         }
     }
 
-    async exit(delay?: number) {
+    // all: the projects the shell ran close with it (exit --all), else they
+    // keep running
+    async exit(delay?: number, all = false) {
         if (this.isExitPrevented) {
             return;
         }
@@ -954,6 +957,10 @@ export class Shell extends EventEmitter {
         }
 
         this.exitAbortController = null;
+        if (all && globalThis.fullstacked?.exit) {
+            contexts.exit({ all: true });
+            return;
+        }
         if (!process.exit()) {
             this.writeln("exit not implemented");
             this.isExiting = false;

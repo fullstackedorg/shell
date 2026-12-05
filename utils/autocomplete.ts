@@ -4,6 +4,10 @@ import path from "path";
 import fs from "fs";
 import { printInColumns } from "./printInColumns";
 import { splitShellArgs } from "./args";
+import contexts from "fullstacked/contexts";
+
+// the commands that take a context id (ps lists them)
+const contextIdCommands = ["kill", "focus", "reload"];
 
 function escapeSpaces(str: string): string {
     return str.replace(/ /g, "\\ ");
@@ -20,6 +24,29 @@ export async function handleAutocomplete(
         const matches = availableCommands.filter((c) => c.startsWith(command));
 
         applyCompletion(matches, command, terminal, updateCommand);
+    } else if (contextIdCommands.includes(args[0])) {
+        const partial = command.endsWith(" ") ? "" : (args.at(-1) ?? "");
+        const running = (
+            await contexts
+                .list()
+                .catch((): Awaited<ReturnType<typeof contexts.list>> => [])
+        ).filter(
+            (c) => !c.self
+        );
+        const matches = running.filter((c) => String(c.id).startsWith(partial));
+        if (matches.length === 1) {
+            const completion = String(matches[0].id).slice(partial.length) + " ";
+            updateCommand(command + completion, command.length + completion.length);
+            terminal.write(completion);
+        } else if (matches.length > 1) {
+            terminal.writeln("");
+            printInColumns(
+                terminal,
+                matches.map((c) => `${c.id} ${c.directory}`)
+            );
+            terminal.write(`${process.cwd()} $ `);
+            terminal.write(command);
+        }
     } else {
         const cmdName = args[0];
         // Simple check if command supports file completion (for now assume ls, cat, cd, mkdir, rm, vi, mv do)

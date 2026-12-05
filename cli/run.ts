@@ -1,5 +1,6 @@
 import runFn from "fullstacked/run";
 import bundler from "fullstacked/bundle";
+import pins from "fullstacked/pin";
 import { Shell } from "../shell";
 import { Command } from "./types";
 import { formatMessage, parseArgs } from "./utils";
@@ -18,20 +19,38 @@ export const run: Command = {
             args.includes("-h") ||
             args[0] === "help"
         ) {
-            shell.writeln("Usage: run [directory] [--transform]");
+            shell.writeln(
+                "Usage: run [directory] [--transform] [-l <fullstacked://run/... link>]"
+            );
             shell.writeln(
                 "  --transform  Run from the sources, without a bundle (beta)"
+            );
+            shell.writeln(
+                "  -l, --deeplink  Hand the project a link once it runs; a pinned project that runs already comes to the front instead"
             );
             return 0;
         }
         // a flag without a value: parseArgs would take the directory as its value
         const transform = args.includes("--transform");
-        const { positionals } = parseArgs(
+        const { positionals, flags } = parseArgs(
             args.filter((arg) => arg !== "--transform")
         );
         const target = positionals[0] || ".";
+        const link = flags.l ?? flags.deeplink;
 
         try {
+            // a run link (a pin of a project that ships built): what is
+            // built runs, never a build
+            if (typeof link === "string" && !transform) {
+                const { resumed } = await pins.runLink(link, target, env);
+                if (resumed) {
+                    shell.writeln(
+                        "Running already: brought to the front, link handed to it."
+                    );
+                }
+                (document.activeElement as HTMLElement)?.blur?.();
+                return 0;
+            }
             if (transform) {
                 const result = await bundler.prepare(target);
                 result.Warnings?.forEach((w) =>

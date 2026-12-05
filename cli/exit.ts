@@ -14,10 +14,15 @@ export const exit: Command = {
             args.includes("-h") ||
             args[0] === "help"
         ) {
-            shell.writeln("Usage: exit [delay]");
+            shell.writeln("Usage: exit [--all] [delay]");
+            shell.writeln("");
+            shell.writeln("  --all  also close the projects the shell ran (and theirs),");
+            shell.writeln("         else they keep running");
             return 0;
         }
-        const delay = args[0] ? parseInt(args[0], 10) : undefined;
-        await shell.exit(isNaN(delay) ? undefined : delay);
+        const all = args.includes("--all") || args.includes("-a");
+        const rest = args.filter((a) => a !== "--all" && a !== "-a");
+        const delay = rest[0] ? parseInt(rest[0], 10) : undefined;
+        await shell.exit(isNaN(delay) ? undefined : delay, all);
     }
 };

@@ -35,6 +35,11 @@ export const help: Command = {
         shell.writeln("  packages      Manage project packages");
         shell.writeln("  npm           Run npm commands");
         shell.writeln("  npx           Run a command, such as npx fullstacked");
+        shell.writeln("  pin           Pin a project to the home screen or app menu");
+        shell.writeln("  ps            List the running projects");
+        shell.writeln("  kill          Close a running project");
+        shell.writeln("  focus         Bring a running project to the front");
+        shell.writeln("  reload        Rebuild and reload a running project");
         shell.writeln("  env           List environment variables");
         shell.writeln("  unset         Unset environment variables");
         shell.write("\n");

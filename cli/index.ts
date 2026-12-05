@@ -27,6 +27,8 @@ import { exit } from "./exit";
 import { fullstacked } from "./fullstacked";
 import { help } from "./help";
 import { bench } from "./bench";
+import { pin } from "./pin";
+import { ps, kill, focus, reload } from "./ps";
 
 export const commands: Record<string, Command> = {
     ls,
@@ -56,7 +58,12 @@ export const commands: Record<string, Command> = {
     exit,
     fullstacked,
     help,
-    bench
+    bench,
+    pin,
+    ps,
+    kill,
+    focus,
+    reload
 };
 
 export const aliases: Record<string, string> = {

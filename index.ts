@@ -6,6 +6,7 @@ import { Shell } from "./shell";
 import parentWindow from "fullstacked/parentWindow";
 import config from "fullstacked/config";
 import plugin from "fullstacked/plugin";
+import pins, { parseOpenLink, quoteArg } from "fullstacked/pin";
 import { resolveDeeplink } from "./utils/deeplink";
 import { registerCommand } from "./cli";
 import type { Command } from "./cli/types";
@@ -296,14 +297,24 @@ export default init;
 
 type OpenedShell = Awaited<ReturnType<typeof init>>;
 
-// Deeplinks (fullstacked:///command/...) reach every running context through
-// the core DeepLink function: run signed commands, prefill others. The shell
-// registers its deeplink plugin once its terminal opens. While paused, it is
-// unregistered: the core hands links to the other deeplink plugins of the page
-// or, with none, keeps them for the next one to register (the shell's own
-// when resumed).
+// Deeplinks (fullstacked:///command/..., fullstacked:///open/... or run/...)
+// from the OS reach one main window, chosen by the claims of its deeplink
+// plugins (core/internal/links): the shell allows open and run links of any
+// project in its root, and command links. It runs signed commands, opens
+// pinned projects and prefills the others (see onOpenLink), and answers at
+// once: the work goes on after, one link at a time. The shell registers its
+// deeplink plugin once its terminal opens. While paused, it is unregistered:
+// the core hands links to the other deeplink plugins of the page or, with
+// none, keeps them for the next one to register (the shell's own when
+// resumed).
+// the links from the OS the shell takes (see core/internal/links)
+const SHELL_CLAIMS = {
+    allows: [{ action: "open" }, { action: "run" }, { action: "command" }]
+};
+
 function shellDeeplinks(
-    onCommand: (command: string, autoRun: boolean) => void
+    onCommand: (command: string, autoRun: boolean) => void,
+    onOpenLink: (url: string) => Promise<void>
 ) {
     let paused = false;
     let opened = false;
@@ -317,8 +328,12 @@ function shellDeeplinks(
             await current.unregister();
         } else if (!paused && opened && !registration) {
             registration = await plugin.register("deeplink", {
-                data: { name: "shell" },
+                data: { name: "shell", claims: SHELL_CLAIMS },
                 callback: (url) => {
+                    if (parseOpenLink(url)) {
+                        void onOpenLink(url);
+                        return;
+                    }
                     const deeplink = resolveDeeplink(url);
                     if (deeplink) {
                         onCommand(deeplink.command, deeplink.autoRun);
@@ -420,10 +435,42 @@ function startShell() {
     let opened: Promise<OpenedShell> | null = null;
     let visible = false;
 
-    const deeplinks = shellDeeplinks(async (command, autoRun) => {
+    const onCommand = async (command: string, autoRun: boolean) => {
         const { shell } = await startup.openTerminal();
         shell.receiveCommand(command, autoRun);
-    });
+    };
+
+    // fullstacked:///open/<project>?<params> (or run/…): each open link from
+    // the OS (a pin opened) gets a shell window of its own. A pinned project
+    // runs `fullstacked -l <link> <directory>` at the prompt (`run -l …` for a
+    // run link: no build), which brings it to the front and hands it the link
+    // when it runs already; any other link only fills in the prompt. One link
+    // at a time.
+    let openLinks: Promise<void> = Promise.resolve();
+    const onOpenLink = (url: string) =>
+        (openLinks = openLinks
+            .then(() => openLink(url))
+            .catch((err) => console.error("shell: open link", err)));
+    const openLink = async (url: string) => {
+        const result = await pins.open(url, {
+            // started from the terminal when it is open, its output shows there
+            execute: opened
+                ? async (argv) => {
+                      const { shell } = await opened;
+                      await shell.receiveCommand(
+                          argv.map(quoteArg).join(" "),
+                          true
+                      );
+                      return 0;
+                  }
+                : undefined
+        });
+        if (result.action === "prompt") {
+            await onCommand(result.command, false);
+        }
+    };
+
+    const deeplinks = shellDeeplinks(onCommand, onOpenLink);
 
     const setVisible = (terminal: OpenedShell, show: boolean) => {
         if (show === visible) return;

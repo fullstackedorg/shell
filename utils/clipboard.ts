@@ -1,5 +1,10 @@
 export function copyText(text: string) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    // the app's own clipboard where it has one (iOS), which navigator.clipboard
+    // can't reach from a page there
+    const copy = globalThis.fullstacked?.clipboard?.copy;
+    if (copy) {
+        copy(text);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {
             fallbackCopyText(text);
         });

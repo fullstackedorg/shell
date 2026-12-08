@@ -136,6 +136,7 @@ export async function init(options: ShellInitOptions = {}) {
 
     let keyboard = options.keyboard;
     let shellInstance: Shell | null = null;
+    let terminalInstance: Terminal | null = null;
     let fitAddonInstance: FitAddon | null = null;
 
     if (keyboard === undefined) {
@@ -195,6 +196,14 @@ export async function init(options: ShellInitOptions = {}) {
                         }
                     }
                 },
+                // c swiped ↖: the terminal's selection
+                onCopy: () => terminalInstance?.getSelection() ?? "",
+                // v swiped ↖: typed in, as the toolbar's PASTE does
+                onPaste: (text: string) => {
+                    for (const char of text.replace(/\r?\n/g, "\r")) {
+                        shellInstance?.handleInput(char);
+                    }
+                },
                 onVisibilityChange: () => {
                     if (fitAddonInstance) {
                         setTimeout(() => fitAddonInstance.fit(), 50);
@@ -244,6 +253,7 @@ transition: padding-bottom 0.22s cubic-bezier(0.16, 1, 0.3, 1);`;
 
     const shell = new Shell(terminal);
     shellInstance = shell;
+    terminalInstance = terminal;
     fitAddonInstance = fitAddon;
 
     process.stdin = shell as any;

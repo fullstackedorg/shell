@@ -132,6 +132,7 @@ function printGitHelp(shell: Shell) {
     );
     shell.writeln("   push       Update remote refs");
     shell.writeln("   config     Set repository configuration options");
+    shell.writeln("   submodule  Update submodules (git submodule update)");
     shell.writeln("   lfs        Track files with Git LFS (git lfs help)");
 }
 
@@ -375,6 +376,19 @@ export const git: Command = {
                             null,
                             2
                         )
+                    );
+                    break;
+                case "submodule":
+                    if (positionals[0] !== "update")
+                        throw new Error(
+                            "usage: git submodule update [--init] [--recursive]"
+                        );
+                    await runDuplex(
+                        gitLib.submoduleUpdate(directory, {
+                            init: !!flags["init"],
+                            recursive: !!flags["recursive"]
+                        }),
+                        shell
                     );
                     break;
                 case "lfs":

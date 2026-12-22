@@ -28,6 +28,7 @@ import { fullstacked } from "./fullstacked";
 import { help } from "./help";
 import { bench } from "./bench";
 import { pin } from "./pin";
+import { agent } from "./agent";
 import { ps, kill, focus, reload } from "./ps";
 
 export const commands: Record<string, Command> = {
@@ -60,6 +61,7 @@ export const commands: Record<string, Command> = {
     help,
     bench,
     pin,
+    agent,
     ps,
     kill,
     focus,

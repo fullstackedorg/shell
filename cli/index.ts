@@ -29,6 +29,7 @@ import { help } from "./help";
 import { bench } from "./bench";
 import { pin } from "./pin";
 import { agent } from "./agent";
+import { tsc } from "./tsc";
 import { ps, kill, focus, reload } from "./ps";
 
 export const commands: Record<string, Command> = {
@@ -62,6 +63,7 @@ export const commands: Record<string, Command> = {
     bench,
     pin,
     agent,
+    tsc,
     ps,
     kill,
     focus,

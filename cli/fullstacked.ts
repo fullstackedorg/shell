@@ -12,13 +12,16 @@ export const fullstacked: Command = {
     ) => {
         const fullstackedMod = await import("fullstacked");
         const fullstackedLib = fullstackedMod.default || fullstackedMod;
+        const cancelled = new AbortController();
         onCancel(() => {
+            cancelled.abort();
             for (const rl of fullstackedLib.getActiveInterfaces()) {
                 rl.close();
             }
         });
         const code = await fullstackedLib.execute(["fullstacked", ...args], {
-            stdio: [shell, shell, shell]
+            stdio: [shell, shell, shell],
+            signal: cancelled.signal
         });
         return typeof code === "number" ? code : 0;
     }

@@ -1,4 +1,4 @@
-// What ps, kill, focus and reload print and read, without the runtime: tested
+// What ps, kill, focus, reload and logs print and read, without the runtime: tested
 // on their own (test/index.ts)
 
 export type ContextRow = {
@@ -21,9 +21,10 @@ export function formatContexts(rows: ContextRow[]): string[] {
         row.parent == null ? "-" : String(row.parent),
         row.window ? "yes" : "no",
         row.directory +
-            [row.transform ? " (transform)" : "", row.safe ? " (safe)" : ""].join(
-                ""
-            )
+            [
+                row.transform ? " (transform)" : "",
+                row.safe ? " (safe)" : ""
+            ].join("")
     ]);
     const widths = header.map((h, i) =>
         Math.max(h.length, ...lines.map((l) => l[i].length))
@@ -69,4 +70,48 @@ export function parseKillArgs(args: string[]): KillArgs {
     }
     if (!ids.length) return { error: "a context id is required" };
     return { ids, recursive };
+}
+
+export type LogsArgs =
+    | { help: true; error?: undefined }
+    | { help?: false; error: string }
+    | {
+          help?: false;
+          error?: undefined;
+          id: number;
+          follow: boolean;
+          json: boolean;
+          level?: string;
+      };
+
+// logs [-f|--follow] [--level <level>] [--json] <id>
+export function parseLogsArgs(args: string[]): LogsArgs {
+    if (args.some((a) => a === "-h" || a === "--help" || a === "help")) {
+        return { help: true };
+    }
+    let follow = false;
+    let json = false;
+    let level: string | undefined;
+    const ids: number[] = [];
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (arg === "-f" || arg === "--follow") {
+            follow = true;
+        } else if (arg === "--json") {
+            json = true;
+        } else if (arg === "--level") {
+            level = args[++i];
+            if (!level) return { error: "--level needs a level" };
+        } else if (arg.startsWith("--level=")) {
+            level = arg.slice("--level=".length);
+        } else if (arg.startsWith("-")) {
+            return { error: `unknown option ${arg}` };
+        } else {
+            const id = parseContextId(arg);
+            if (id === null) return { error: `not a context id: ${arg}` };
+            ids.push(id);
+        }
+    }
+    if (ids.length !== 1) return { error: "a context id is required" };
+    return { id: ids[0], follow, json, level };
 }

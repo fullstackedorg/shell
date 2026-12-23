@@ -20,10 +20,13 @@ export const run: Command = {
             args[0] === "help"
         ) {
             shell.writeln(
-                "Usage: run [directory] [--transform] [-l <fullstacked://run/... link>]"
+                "Usage: run [directory] [--transform] [--logs] [-l <fullstacked://run/... link>]"
             );
             shell.writeln(
                 "  --transform  Run from the sources, without a bundle (beta)"
+            );
+            shell.writeln(
+                "  --logs       Keep what it logs from its start: logs <id> prints it"
             );
             shell.writeln(
                 "  -l, --deeplink  Hand the project a link once it runs; a pinned project that runs already comes to the front instead"
@@ -32,8 +35,9 @@ export const run: Command = {
         }
         // a flag without a value: parseArgs would take the directory as its value
         const transform = args.includes("--transform");
+        const logs = args.includes("--logs");
         const { positionals, flags } = parseArgs(
-            args.filter((arg) => arg !== "--transform")
+            args.filter((arg) => arg !== "--transform" && arg !== "--logs")
         );
         const target = positionals[0] || ".";
         const link = flags.l ?? flags.deeplink;
@@ -62,7 +66,8 @@ export const run: Command = {
             const ctx = await runFn({
                 directory: target,
                 env,
-                mode: transform ? "transform" : undefined
+                mode: transform ? "transform" : undefined,
+                logs
             });
             window.fullstacked.open(ctx);
             (document.activeElement as HTMLElement)?.blur?.();

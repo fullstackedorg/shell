@@ -6,7 +6,8 @@ import test, { suite } from "node:test";
 import {
     formatContexts,
     parseContextId,
-    parseKillArgs
+    parseKillArgs,
+    parseLogsArgs
 } from "../utils/contexts.ts";
 import { parsePinArgs, PIN_HELP } from "../utils/pin.ts";
 import { splitShellArgs } from "../utils/args.ts";
@@ -100,5 +101,27 @@ suite("shell - ps, kill, focus, reload", () => {
         assert.match((parseKillArgs([]) as any).error, /required/);
         assert.match((parseKillArgs(["x"]) as any).error, /not a context id/);
         assert.match((parseKillArgs(["-f", "3"]) as any).error, /unknown option/);
+    });
+});
+
+suite("shell - logs arguments", () => {
+    test("an id, with options on either side", () => {
+        assert.deepStrictEqual(parseLogsArgs(["3"]), {
+            id: 3,
+            follow: false,
+            json: false,
+            level: undefined
+        });
+        assert.deepStrictEqual(
+            parseLogsArgs(["--level", "warn", "3", "-f", "--json"]),
+            { id: 3, follow: true, json: true, level: "warn" }
+        );
+        assert.deepStrictEqual(parseLogsArgs(["--help"]), { help: true });
+    });
+
+    test("anything else is an error", () => {
+        for (const args of [[], ["1", "2"], ["demo"], ["-x", "1"], ["1", "--level"]]) {
+            assert.ok("error" in parseLogsArgs(args), args.join(" "));
+        }
     });
 });

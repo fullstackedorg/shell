@@ -42,6 +42,7 @@ export const help: Command = {
         shell.writeln("  kill          Close a running project");
         shell.writeln("  focus         Bring a running project to the front");
         shell.writeln("  reload        Reload a running project's page");
+        shell.writeln("  logs          Read what a running project logs");
         shell.writeln("  env           List environment variables");
         shell.writeln("  unset         Unset environment variables");
         shell.write("\n");

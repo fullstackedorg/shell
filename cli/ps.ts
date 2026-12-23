@@ -1,6 +1,11 @@
-import contexts from "fullstacked/contexts";
+import contexts, { type LogEntry, type LogOptions } from "fullstacked/contexts";
 import { Command } from "./types";
-import { formatContexts, parseContextId, parseKillArgs } from "../utils/contexts";
+import {
+    formatContexts,
+    parseContextId,
+    parseKillArgs,
+    parseLogsArgs
+} from "../utils/contexts";
 
 const DOCS = "Learn more: https://docs.fullstacked.org/running-projects";
 
@@ -20,8 +25,12 @@ export const ps: Command = {
         if (isHelp(args)) {
             shell.writeln("Usage: ps");
             shell.writeln("");
-            shell.writeln("The running contexts under the shell's root: id (* is the");
-            shell.writeln("shell), the context that ran it, whether it has a window,");
+            shell.writeln(
+                "The running contexts under the shell's root: id (* is the"
+            );
+            shell.writeln(
+                "shell), the context that ran it, whether it has a window,"
+            );
             shell.writeln("and its directory.");
             shell.writeln(DOCS);
             return 0;
@@ -41,7 +50,9 @@ export const kill: Command = {
         if (parsed.help) {
             shell.writeln("Usage: kill [-r|--recursive] <id>...");
             shell.writeln("");
-            shell.writeln("Closes a context and its window. The projects it ran keep");
+            shell.writeln(
+                "Closes a context and its window. The projects it ran keep"
+            );
             shell.writeln("running, unless -r closes them too.");
             shell.writeln(DOCS);
             return 0;
@@ -64,11 +75,17 @@ export const kill: Command = {
     }
 };
 
-function oneId(name: string, args: string[], shell: Parameters<Command["execute"]>[1]) {
+function oneId(
+    name: string,
+    args: string[],
+    shell: Parameters<Command["execute"]>[1]
+) {
     const positionals = args.filter((a) => !a.startsWith("-"));
     const id = parseContextId(positionals[0]);
     if (id === null || positionals.length !== 1) {
-        shell.writeln(`${name}: ${positionals.length ? `not a context id: ${positionals.join(" ")}` : "a context id is required"}`);
+        shell.writeln(
+            `${name}: ${positionals.length ? `not a context id: ${positionals.join(" ")}` : "a context id is required"}`
+        );
         return null;
     }
     return id;
@@ -81,7 +98,9 @@ export const focus: Command = {
         if (isHelp(args)) {
             shell.writeln("Usage: focus <id>");
             shell.writeln("");
-            shell.writeln("Brings the window of a running context to the front, or opens");
+            shell.writeln(
+                "Brings the window of a running context to the front, or opens"
+            );
             shell.writeln("one if it has none.");
             shell.writeln(DOCS);
             return 0;
@@ -105,8 +124,12 @@ export const reload: Command = {
         if (isHelp(args)) {
             shell.writeln("Usage: reload <id>");
             shell.writeln("");
-            shell.writeln("Reloads the page of a context in its window, like a browser");
-            shell.writeln("reload. Nothing is built. The projects it ran keep running.");
+            shell.writeln(
+                "Reloads the page of a context in its window, like a browser"
+            );
+            shell.writeln(
+                "reload. Nothing is built. The projects it ran keep running."
+            );
             shell.writeln(DOCS);
             return 0;
         }
@@ -117,6 +140,71 @@ export const reload: Command = {
             return 0;
         } catch (e) {
             shell.writeln(`reload: ${message(e)}`);
+            return 1;
+        }
+    }
+};
+
+export const logs: Command = {
+    name: "logs",
+    description: "Read what a running project logs",
+    execute: async (args, shell, onCancel) => {
+        const parsed = parseLogsArgs(args);
+        if (parsed.help) {
+            shell.writeln("Usage: logs [-f] [--level <level>] [--json] <id>");
+            shell.writeln("");
+            shell.writeln(
+                "Prints what the page of a context logged: its console, uncaught"
+            );
+            shell.writeln(
+                "errors and failed requests. They are kept from its start with"
+            );
+            shell.writeln("run --logs, otherwise from the first time you ask.");
+            shell.writeln("");
+            shell.writeln(
+                "  -f, --follow  Go on with the ones that come, until Ctrl+C"
+            );
+            shell.writeln(
+                "  --level       debug, log, info, warn or error: that one and worse"
+            );
+            shell.writeln("  --json        One entry in JSON on each line");
+            shell.writeln(DOCS);
+            return 0;
+        }
+        if (!("id" in parsed)) {
+            shell.writeln(`logs: ${"error" in parsed ? parsed.error : ""}`);
+            return 1;
+        }
+        const { id, follow, json } = parsed;
+        const options = { level: parsed.level as LogOptions["level"] };
+        const print = (entries: LogEntry[]) => {
+            for (const entry of entries) {
+                const text = json
+                    ? JSON.stringify(entry)
+                    : contexts.formatLog(entry);
+                shell.writeln(text.replace(/\r?\n/g, "\r\n"));
+            }
+        };
+        try {
+            const { logs: kept } = await contexts.get(id);
+            if (!kept) {
+                shell.writeln(`The logs of ${id} are kept from now on.`);
+            }
+            if (!follow) {
+                print(await contexts.logs(id, options));
+                return 0;
+            }
+            const watching = await contexts.watchLogs(id, print, options);
+            const cancelled = new Promise<void>((resolve) =>
+                onCancel(() => {
+                    watching.stop();
+                    resolve();
+                })
+            );
+            await Promise.race([watching.ended, cancelled]);
+            return 0;
+        } catch (e) {
+            shell.writeln(`logs: ${message(e)}`);
             return 1;
         }
     }

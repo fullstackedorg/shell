@@ -29,7 +29,7 @@ import { bench } from "./bench";
 import { pin } from "./pin";
 import { agent } from "./agent";
 import { tsc } from "./tsc";
-import { ps, kill, focus, reload } from "./ps";
+import { ps, kill, focus, reload, logs } from "./ps";
 
 export const commands: Record<string, Command> = {
     ls,
@@ -65,7 +65,8 @@ export const commands: Record<string, Command> = {
     ps,
     kill,
     focus,
-    reload
+    reload,
+    logs
 };
 
 export const aliases: Record<string, string> = {

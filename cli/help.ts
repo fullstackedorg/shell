@@ -50,7 +50,6 @@ export const help: Command = {
         shell.writeln("  ssh           Secure Shell connection");
         shell.writeln("  curl          Transfer data from/to a server");
         shell.writeln("  vi            Text editor");
-        shell.writeln("  auth          Authentication utilities");
         shell.writeln("  config        Configuration options");
         shell.writeln("  version       Display current version");
         shell.writeln("  bench         Benchmark the core bridge");

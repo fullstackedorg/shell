@@ -1,8 +1,8 @@
-import { parseCommandLine } from "./parser";
 import {
     FULLSTACKED_CLOUD_PUBLIC_KEY,
     verifyFullStackedCloudCommand
-} from "./crypto";
+} from "fullstacked";
+import { parseCommandLine } from "./parser";
 
 export interface DeeplinkCommand {
     command: string;

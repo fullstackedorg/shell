@@ -17,7 +17,6 @@ import { mv } from "./mv";
 import { ssh } from "./ssh";
 import { config } from "./config";
 import { version } from "./version";
-import { auth } from "./auth";
 import { env } from "./env";
 import { unset } from "./unset";
 import { curl } from "./curl";
@@ -51,7 +50,6 @@ export const commands: Record<string, Command> = {
     ssh,
     config,
     version,
-    auth,
     env,
     unset,
     curl,

@@ -791,7 +791,7 @@ export class Shell extends EventEmitter {
                 if (!line.trim()) continue;
                 try {
                     const url = new URL(line.trim());
-                    if (url.hostname === host) {
+                    if (url.host === host) {
                         return {
                             username: decodeURIComponent(url.username),
                             password: decodeURIComponent(url.password)
@@ -834,7 +834,7 @@ export class Shell extends EventEmitter {
             for (let i = 0; i < credentials.length; i++) {
                 try {
                     const url = new URL(credentials[i]);
-                    if (url.hostname === host) {
+                    if (url.host === host) {
                         credentials[i] = newCredential;
                         updated = true;
                         break;

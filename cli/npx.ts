@@ -2,9 +2,9 @@ import { Command } from "./types";
 import { Shell } from "../shell";
 import { commands } from "./index";
 
-// npx runs a package's command. The shell can't run packages' binaries, but
-// its own commands are what projects call this way: `npx fullstacked` in a
-// package.json script (npm start) runs the shell's fullstacked command.
+// npx runs a package's command. The shell can't run packages' binaries, only
+// its own commands: older projects have `npx fullstacked`, deprecated, in their
+// package.json scripts.
 export const npx: Command = {
     name: "npx",
     description: "Run a command (the shell's own, such as fullstacked)",

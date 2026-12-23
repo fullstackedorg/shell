@@ -34,7 +34,7 @@ export const help: Command = {
         shell.writeln("  exec          Execute a remote or local script");
         shell.writeln("  packages      Manage project packages");
         shell.writeln("  npm           Run npm commands");
-        shell.writeln("  npx           Run a command, such as npx fullstacked");
+        shell.writeln("  npx           Run a command of this shell");
         shell.writeln("  tsc           Type-check with TypeScript");
         shell.writeln("  pin           Pin a project to the home screen or app menu");
         shell.writeln("  agent         Work with coding agents, on this or another computer");

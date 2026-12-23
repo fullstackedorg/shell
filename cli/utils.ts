@@ -27,28 +27,10 @@ export function parseArgs(args: string[]) {
     return { flags, positionals };
 }
 
-export function getDirectory(flags: Record<string, string | boolean>) {
-    return (flags["directory"] as string) || process.cwd();
-}
-
 export function getPlugin(args: string[]): string | undefined {
     const { flags } = parseArgs(args);
     const val = flags["plugin"] || flags["p"];
     return typeof val === "string" ? val : undefined;
-}
-
-export async function runDuplex(
-    duplexPromise: ReturnType<typeof import("fullstacked/git").clone>,
-    shell: Shell
-) {
-    const duplex = await duplexPromise;
-    if (duplex && duplex[Symbol.asyncIterator]) {
-        for await (const chunk of duplex) {
-            shell.write(chunk);
-        }
-    } else {
-        shell.writeln(JSON.stringify(duplex, null, 2));
-    }
 }
 
 export function formatMessage(msg: any): string {
